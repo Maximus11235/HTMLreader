@@ -1,0 +1,15 @@
+# IDEs
+.idea/
+*.iml
+.project
+.classpath
+.settings/
+.vscode/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+
+*.class
+/bin
+README.md
