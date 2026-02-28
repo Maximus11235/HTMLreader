@@ -1,11 +1,13 @@
 import java.net.URL;
 
+import javax.swing.JCheckBox;
 import javax.swing.text.html.parser.Element;
-
 import org.jsoup.*;
 import org.jsoup.nodes.Document;
 import org.jsoup.select.Elements;
+
 public class Leitor {
+    //======================Abre o link da página para ler os capitulos===========================
     public void BuscarCapitulos(String str){
         int i=0;
         try{
@@ -17,12 +19,13 @@ public class Leitor {
                 String texto= link.text();
                 String url= link.absUrl("href");
                 
-                if(!url.isEmpty()&&!url.equals("#")&&texto.contains("Capítulo")&&!texto.contains("Elite")&&i!=2){
+                if(!url.isEmpty()&&!url.equals("#")&&texto.contains("Capítulo")&&!texto.contains("Elite")&&i!=1){
                     System.out.println("Texto: "+ texto);                
                     System.out.println("link: "+url);
                     System.out.println("===========================");
                     i++;
-                    this.LerCapitulo(url);
+                    //this.CheckBox(texto, url);
+                    System.out.printf(this.LerCapitulo(url));
                 }
             }
 
@@ -30,27 +33,35 @@ public class Leitor {
             e.printStackTrace();
         }
     }
-    public void LerCapitulo(String s){
+    
+    /*LerCapitulo:
+    - Será chamado somente quando o botão de converter do checkbox for pressionado
+    - Retornará cada capitulo para o ConversorPDF, que juntará todos os capítulos em uma só string*/
+    
+    //=====================Lê o capitulo completamente até o final e guarda em um StringBuilder=====================
+    public String LerCapitulo(String str){
+        String textoGrande= new String(); 
         try{
-            Document capitulo= Jsoup.connect(s).get();
+            Document capitulo= Jsoup.connect(str).get();
+            StringBuilder stringBuilder= new StringBuilder();
             
             Elements articles= capitulo.select("article");
-            
-            for(org.jsoup.nodes.Element article:articles){
+            for(org.jsoup.nodes.Element article:articles){//só tem um article por link
                 
                 Elements paragrafos= article.select("p");
-            
+                
                 for(org.jsoup.nodes.Element paragrafo:paragrafos){
                 
-                    String texto= paragrafo.text();
-                
-                    System.out.println(texto+"\n");           
+                    String texto= paragrafo.text(); //a String vai ser passada para o stringbuilder com espaçamento correto
+                    //System.out.println(texto);
+                    stringBuilder.append(paragrafo.text()+"\n\n");
                 }           
             }
-
+            textoGrande= stringBuilder.toString();
         }catch(Exception e){
             e.printStackTrace();
         }
-        
+        return textoGrande;
     }
+    
 }
